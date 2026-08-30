@@ -3,181 +3,287 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instagram Follow Checker</title>
+
+  <title>Compare Instagram Followers</title>
 
   <style>
+    :root {
+      --background: #f6f3ed;
+      --paper: #fffdf9;
+      --text: #292b27;
+      --muted: #686b63;
+      --green: #4f6858;
+      --green-dark: #3f5547;
+      --rust: #b5684f;
+      --border: #d9d5cc;
+    }
+
     * {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      padding: 30px 16px;
-      font-family: Arial, sans-serif;
-      color: #262626;
-      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
-      min-height: 100vh;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 850px;
-      margin: auto;
-      padding: 30px;
-      background: white;
-      border-radius: 18px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
-    }
-
-    h1 {
-      margin-top: 0;
-      text-align: center;
-    }
-
-    .subtitle {
-      color: #666;
-      text-align: center;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
       line-height: 1.5;
     }
 
-    .privacy {
-      margin: 22px 0;
-      padding: 14px;
-      color: #14532d;
-      background: #dcfce7;
+    main {
+      width: min(760px, calc(100% - 32px));
+      margin: 50px auto;
+    }
+
+    header {
+      margin-bottom: 34px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 6vw, 46px);
+      font-weight: normal;
+      letter-spacing: -1px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    section {
+      margin-bottom: 20px;
+      padding: 26px;
+      background: var(--paper);
+      border: 1px solid var(--border);
       border-radius: 10px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: normal;
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 23px;
+    }
+
+    ol li {
+      margin-bottom: 9px;
+      padding-left: 4px;
+    }
+
+    .privacy-note {
+      margin: 18px 0 0;
+      padding-top: 16px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
       font-size: 14px;
     }
 
-    .uploads {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-top: 25px;
+    .file-group {
+      margin-bottom: 22px;
     }
 
-    .upload-box {
-      padding: 20px;
-      background: #fafafa;
-      border: 2px dashed #ccc;
-      border-radius: 12px;
+    .file-group:last-of-type {
+      margin-bottom: 0;
     }
 
-    .upload-box h3 {
-      margin-top: 0;
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 16px;
+    }
+
+    .file-help {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
     }
 
     input[type="file"] {
-      display: block;
       width: 100%;
-      margin-top: 12px;
+      padding: 11px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
     }
 
-    button {
-      display: block;
-      width: 100%;
-      margin-top: 24px;
-      padding: 15px;
-      color: white;
-      background: #c13584;
-      border: none;
-      border-radius: 10px;
-      font-size: 17px;
-      font-weight: bold;
+    input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 8px 12px;
+      background: #eceae4;
+      color: var(--text);
+      border: 1px solid #cbc7bd;
+      border-radius: 4px;
       cursor: pointer;
     }
 
-    button:hover {
-      background: #a42b70;
+    .compare-button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px 18px;
+      background: var(--green);
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .compare-button:hover {
+      background: var(--green-dark);
     }
 
     #message {
-      margin-top: 18px;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    .results {
       display: none;
-      margin-top: 28px;
+      margin: 16px 0 0;
+      padding: 11px 13px;
+      border-radius: 5px;
+      font-size: 14px;
     }
 
-    .stats {
+    #message.success {
+      display: block;
+      background: #e7eee8;
+      color: #33483a;
+    }
+
+    #message.error {
+      display: block;
+      background: #f5e4df;
+      color: #743e30;
+    }
+
+    #results {
+      display: none;
+    }
+
+    .totals {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
     }
 
-    .stat {
-      padding: 15px;
-      background: #f4f4f5;
-      border-radius: 10px;
+    .total {
+      padding: 15px 8px;
       text-align: center;
+      background: #faf8f3;
+      border-right: 1px solid var(--border);
     }
 
-    .number {
+    .total:last-child {
+      border-right: 0;
+    }
+
+    .total-number {
       display: block;
-      margin-bottom: 4px;
-      font-size: 27px;
-      font-weight: bold;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      color: var(--rust);
+    }
+
+    .total-label {
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .tabs {
       display: flex;
-      gap: 8px;
-      margin-top: 22px;
+      gap: 7px;
+      margin-bottom: 15px;
     }
 
     .tab {
-      margin: 0;
-      padding: 11px;
-      background: #e5e7eb;
-      color: #222;
-      font-size: 14px;
+      flex: 1;
+      padding: 10px 8px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
     }
 
     .tab.active {
+      background: var(--green);
       color: white;
-      background: #c13584;
+      border-color: var(--green);
     }
 
     #search {
       width: 100%;
-      margin-top: 15px;
-      padding: 12px;
-      border: 1px solid #ccc;
-      border-radius: 9px;
-      font-size: 16px;
+      padding: 11px 12px;
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 15px;
     }
 
     #userList {
-      max-height: 450px;
-      margin-top: 15px;
+      max-height: 430px;
+      margin: 15px 0 0;
       padding: 0;
       overflow-y: auto;
       list-style: none;
-      border-top: 1px solid #ddd;
+      border-top: 1px solid var(--border);
     }
 
     #userList li {
-      padding: 12px 7px;
-      border-bottom: 1px solid #ddd;
+      padding: 11px 3px;
+      border-bottom: 1px solid var(--border);
     }
 
     #userList a {
-      color: #833ab4;
-      font-weight: bold;
+      color: var(--green-dark);
       text-decoration: none;
     }
 
     #userList a:hover {
+      color: var(--rust);
       text-decoration: underline;
     }
 
-    @media (max-width: 650px) {
-      .uploads,
-      .stats {
+    .empty-result {
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 8px 0 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin-top: 28px;
+      }
+
+      section {
+        padding: 20px;
+      }
+
+      .totals {
         grid-template-columns: 1fr;
+      }
+
+      .total {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .total:last-child {
+        border-bottom: 0;
       }
 
       .tabs {
@@ -188,116 +294,161 @@
 </head>
 
 <body>
-  <main class="container">
-    <h1>Instagram Follow Checker</h1>
+  <main>
+    <header>
+      <h1>Compare Instagram Followers</h1>
+      <p>See who follows you back using your Instagram account data.</p>
+    </header>
 
-    <p class="subtitle">
-      Compare your official Instagram follower and following HTML files.
-    </p>
+    <section>
+      <h2>Get your Instagram files</h2>
 
-    <div class="privacy">
-      🔒 Your files are processed only inside your browser. Nothing is uploaded
-      or saved by this website.
-    </div>
+      <ol>
+        <li>Open Instagram and go to Accounts Center.</li>
+        <li>Choose Your information and permissions, then Download your information.</li>
+        <li>Select Followers and following.</li>
+        <li>Choose All time for the date range and HTML for the format.</li>
+        <li>Download and unzip the folder, then find followers_1.html and following.html.</li>
+      </ol>
 
-    <section class="uploads">
-      <div class="upload-box">
-        <h3>1. Followers file(s)</h3>
-        <p>Select every file named <strong>followers_1.html</strong>, followers_2.html, etc.</p>
-        <input id="followersFiles" type="file" accept=".html,text/html" multiple>
-      </div>
-
-      <div class="upload-box">
-        <h3>2. Following file</h3>
-        <p>Select the file usually named <strong>following.html</strong>.</p>
-        <input id="followingFiles" type="file" accept=".html,text/html" multiple>
-      </div>
+      <p class="privacy-note">
+        Your files are read only in your browser. They are not uploaded, stored, or shared by this website.
+      </p>
     </section>
 
-    <button id="compareButton">Compare Accounts</button>
-    <div id="message"></div>
+    <section>
+      <h2>Add your files</h2>
 
-    <section id="results" class="results">
-      <div class="stats">
-        <div class="stat">
-          <span id="followersCount" class="number">0</span>
-          Followers
+      <div class="file-group">
+        <label for="followersFiles">Followers</label>
+        <p class="file-help">
+          Select followers_1.html. If Instagram gave you multiple numbered follower files, select all of them.
+        </p>
+        <input
+          id="followersFiles"
+          type="file"
+          accept=".html,text/html"
+          multiple
+        >
+      </div>
+
+      <div class="file-group">
+        <label for="followingFiles">Following</label>
+        <p class="file-help">
+          Select following.html.
+        </p>
+        <input
+          id="followingFiles"
+          type="file"
+          accept=".html,text/html"
+        >
+      </div>
+
+      <button id="compareButton" class="compare-button">
+        Compare accounts
+      </button>
+
+      <div id="message"></div>
+    </section>
+
+    <section id="results">
+      <h2>Your results</h2>
+
+      <div class="totals">
+        <div class="total">
+          <span id="followersCount" class="total-number">0</span>
+          <span class="total-label">Followers</span>
         </div>
 
-        <div class="stat">
-          <span id="followingCount" class="number">0</span>
-          Following
+        <div class="total">
+          <span id="followingCount" class="total-number">0</span>
+          <span class="total-label">Following</span>
         </div>
 
-        <div class="stat">
-          <span id="notFollowingBackCount" class="number">0</span>
-          Don't Follow Back
+        <div class="total">
+          <span id="notFollowingBackCount" class="total-number">0</span>
+          <span class="total-label">Not following back</span>
         </div>
       </div>
 
       <div class="tabs">
         <button class="tab active" data-list="notFollowingBack">
-          Don't Follow Me Back
+          Not following me back
         </button>
 
-        <button class="tab" data-list="fans">
-          I Don't Follow Back
+        <button class="tab" data-list="notFollowedBack">
+          I don't follow back
         </button>
 
         <button class="tab" data-list="mutuals">
-          Mutuals
+          Mutual followers
         </button>
       </div>
 
-      <input id="search" type="search" placeholder="Search usernames">
+      <input
+        id="search"
+        type="search"
+        placeholder="Search usernames"
+      >
+
       <ul id="userList"></ul>
     </section>
+
+    <footer>
+      This tool is not affiliated with Instagram or Meta.
+    </footer>
   </main>
 
   <script>
-    const lists = {
+    const accountLists = {
       notFollowingBack: [],
-      fans: [],
+      notFollowedBack: [],
       mutuals: []
     };
 
-    let activeList = "notFollowingBack";
+    let currentList = "notFollowingBack";
 
-    function normalizeUsername(username) {
-      return username
+    function normalizeUsername(value) {
+      return value
         .trim()
         .replace(/^@/, "")
         .replace(/\/+$/, "")
         .toLowerCase();
     }
 
-    function validUsername(username) {
-      return /^[a-z0-9._]{1,30}$/i.test(username);
+    function isUsername(value) {
+      return /^[a-z0-9._]{1,30}$/i.test(value);
     }
 
-    function usernamesFromHTML(html) {
-      const documentData = new DOMParser().parseFromString(html, "text/html");
+    function getUsernamesFromHTML(html) {
+      const parsedDocument = new DOMParser().parseFromString(
+        html,
+        "text/html"
+      );
+
       const usernames = new Set();
 
-      documentData.querySelectorAll("a").forEach(link => {
+      parsedDocument.querySelectorAll("a").forEach(link => {
         let username = normalizeUsername(link.textContent);
 
-        if (!validUsername(username)) {
-          try {
-            const url = new URL(link.href);
-            const pieces = url.pathname
-              .split("/")
-              .filter(Boolean);
+        if (!isUsername(username)) {
+          const address = link.getAttribute("href") || "";
 
-            username = normalizeUsername(
-              pieces[0] === "_u" ? pieces[1] || "" : pieces[0] || ""
-            );
+          try {
+            const url = new URL(address, "https://www.instagram.com");
+            const pathParts = url.pathname.split("/").filter(Boolean);
+
+            if (pathParts[0] === "_u") {
+              username = normalizeUsername(pathParts[1] || "");
+            } else {
+              username = normalizeUsername(pathParts[0] || "");
+            }
           } catch {
             username = "";
           }
         }
 
-        if (validUsername(username)) {
+        if (isUsername(username)) {
           usernames.add(username);
         }
       });
@@ -306,121 +457,137 @@
     }
 
     async function readFiles(files) {
-      const combined = new Set();
+      const usernames = new Set();
 
       for (const file of files) {
-        const html = await file.text();
-        const usernames = usernamesFromHTML(html);
+        const fileContents = await file.text();
+        const usernamesInFile = getUsernamesFromHTML(fileContents);
 
-        usernames.forEach(username => combined.add(username));
+        usernamesInFile.forEach(username => usernames.add(username));
       }
 
-      return combined;
+      return usernames;
     }
 
-    function renderList() {
-      const searchTerm = normalizeUsername(
+    function showMessage(text, type) {
+      const message = document.getElementById("message");
+      message.textContent = text;
+      message.className = type;
+    }
+
+    function showCurrentList() {
+      const searchValue = normalizeUsername(
         document.getElementById("search").value
       );
 
-      const displayed = lists[activeList].filter(username =>
-        username.includes(searchTerm)
+      const matchingAccounts = accountLists[currentList].filter(username =>
+        username.includes(searchValue)
       );
 
       const userList = document.getElementById("userList");
       userList.innerHTML = "";
 
-      if (displayed.length === 0) {
-        const item = document.createElement("li");
-        item.textContent = "No accounts found.";
-        userList.appendChild(item);
+      if (matchingAccounts.length === 0) {
+        const listItem = document.createElement("li");
+        listItem.className = "empty-result";
+        listItem.textContent = "No accounts found.";
+        userList.appendChild(listItem);
         return;
       }
 
-      displayed.forEach(username => {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
+      matchingAccounts.forEach(username => {
+        const listItem = document.createElement("li");
+        const profileLink = document.createElement("a");
 
-        link.href = "https://www.instagram.com/" + username + "/";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "@" + username;
+        profileLink.href = `https://www.instagram.com/${username}/`;
+        profileLink.target = "_blank";
+        profileLink.rel = "noopener noreferrer";
+        profileLink.textContent = `@${username}`;
 
-        item.appendChild(link);
-        userList.appendChild(item);
+        listItem.appendChild(profileLink);
+        userList.appendChild(listItem);
       });
     }
 
-    document.getElementById("compareButton").addEventListener("click", async () => {
-      const followerFiles =
-        document.getElementById("followersFiles").files;
+    document
+      .getElementById("compareButton")
+      .addEventListener("click", async () => {
+        const followersFiles =
+          document.getElementById("followersFiles").files;
 
-      const followingFiles =
-        document.getElementById("followingFiles").files;
+        const followingFiles =
+          document.getElementById("followingFiles").files;
 
-      const message = document.getElementById("message");
-
-      if (!followerFiles.length || !followingFiles.length) {
-        message.textContent =
-          "Please select both your followers and following files.";
-        message.style.color = "#b91c1c";
-        return;
-      }
-
-      message.textContent = "Reading and comparing your files...";
-      message.style.color = "#333";
-
-      try {
-        const followers = await readFiles(followerFiles);
-        const following = await readFiles(followingFiles);
-
-        lists.notFollowingBack = [...following]
-          .filter(username => !followers.has(username))
-          .sort();
-
-        lists.fans = [...followers]
-          .filter(username => !following.has(username))
-          .sort();
-
-        lists.mutuals = [...following]
-          .filter(username => followers.has(username))
-          .sort();
-
-        document.getElementById("followersCount").textContent =
-          followers.size;
-
-        document.getElementById("followingCount").textContent =
-          following.size;
-
-        document.getElementById("notFollowingBackCount").textContent =
-          lists.notFollowingBack.length;
-
-        document.getElementById("results").style.display = "block";
-
-        message.textContent = "Comparison complete!";
-        message.style.color = "#15803d";
-
-        activeList = "notFollowingBack";
-        document.getElementById("search").value = "";
-
-        document.querySelectorAll(".tab").forEach(tab => {
-          tab.classList.toggle(
-            "active",
-            tab.dataset.list === activeList
+        if (!followersFiles.length || !followingFiles.length) {
+          showMessage(
+            "Select both your followers file and your following file.",
+            "error"
           );
-        });
+          return;
+        }
 
-        renderList();
-      } catch (error) {
-        message.textContent =
-          "I couldn't read those files. Make sure you downloaded the HTML version from Instagram.";
-        message.style.color = "#b91c1c";
-      }
-    });
+        try {
+          const followers = await readFiles(followersFiles);
+          const following = await readFiles(followingFiles);
+
+          if (followers.size === 0 || following.size === 0) {
+            showMessage(
+              "No usernames were found. Make sure you selected followers_1.html and following.html.",
+              "error"
+            );
+            return;
+          }
+
+          accountLists.notFollowingBack = [...following]
+            .filter(username => !followers.has(username))
+            .sort();
+
+          accountLists.notFollowedBack = [...followers]
+            .filter(username => !following.has(username))
+            .sort();
+
+          accountLists.mutuals = [...following]
+            .filter(username => followers.has(username))
+            .sort();
+
+          document.getElementById("followersCount").textContent =
+            followers.size;
+
+          document.getElementById("followingCount").textContent =
+            following.size;
+
+          document.getElementById("notFollowingBackCount").textContent =
+            accountLists.notFollowingBack.length;
+
+          document.getElementById("results").style.display = "block";
+          document.getElementById("search").value = "";
+
+          currentList = "notFollowingBack";
+
+          document.querySelectorAll(".tab").forEach(tab => {
+            tab.classList.toggle(
+              "active",
+              tab.dataset.list === currentList
+            );
+          });
+
+          showCurrentList();
+          showMessage("Your files were compared successfully.", "success");
+
+          document
+            .getElementById("results")
+            .scrollIntoView({ behavior: "smooth" });
+        } catch {
+          showMessage(
+            "The files could not be read. Make sure they are the HTML files from your Instagram download.",
+            "error"
+          );
+        }
+      });
 
     document.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
-        activeList = tab.dataset.list;
+        currentList = tab.dataset.list;
 
         document.querySelectorAll(".tab").forEach(button => {
           button.classList.remove("active");
@@ -428,11 +595,13 @@
 
         tab.classList.add("active");
         document.getElementById("search").value = "";
-        renderList();
+        showCurrentList();
       });
     });
 
-    document.getElementById("search").addEventListener("input", renderList);
+    document
+      .getElementById("search")
+      .addEventListener("input", showCurrentList);
   </script>
 </body>
 </html>
