@@ -1,1 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Follow Checker</title>
 
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      font-family: Arial, sans-serif;
+      color: #262626;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 30px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #666;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .privacy {
+      margin: 22px 0;
+      padding: 14px;
+      color: #14532d;
+      background: #dcfce7;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .uploads {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .upload-box {
+      padding: 20px;
+      background: #fafafa;
+      border: 2px dashed #ccc;
+      border-radius: 12px;
+    }
+
+    .upload-box h3 {
+      margin-top: 0;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 15px;
+      color: white;
+      background: #c13584;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #a42b70;
+    }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .results {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 15px;
+      background: #f4f4f5;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .number {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 27px;
+      font-weight: bold;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .tab {
+      margin: 0;
+      padding: 11px;
+      background: #e5e7eb;
+      color: #222;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      color: white;
+      background: #c13584;
+    }
+
+    #search {
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    #userList {
+      max-height: 450px;
+      margin-top: 15px;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+      border-top: 1px solid #ddd;
+    }
+
+    #userList li {
+      padding: 12px 7px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    #userList a {
+      color: #833ab4;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    #userList a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 650px) {
+      .uploads,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Instagram Follow Checker</h1>
+
+    <p class="subtitle">
+      Compare your official Instagram follower and following HTML files.
+    </p>
+
+    <div class="privacy">
+      🔒 Your files are processed only inside your browser. Nothing is uploaded
+      or saved by this website.
+    </div>
+
+    <section class="uploads">
+      <div class="upload-box">
+        <h3>1. Followers file(s)</h3>
+        <p>Select every file named <strong>followers_1.html</strong>, followers_2.html, etc.</p>
+        <input id="followersFiles" type="file" accept=".html,text/html" multiple>
+      </div>
+
+      <div class="upload-box">
+        <h3>2. Following file</h3>
+        <p>Select the file usually named <strong>following.html</strong>.</p>
+        <input id="followingFiles" type="file" accept=".html,text/html" multiple>
+      </div>
+    </section>
+
+    <button id="compareButton">Compare Accounts</button>
+    <div id="message"></div>
+
+    <section id="results" class="results">
+      <div class="stats">
+        <div class="stat">
+          <span id="followersCount" class="number">0</span>
+          Followers
+        </div>
+
+        <div class="stat">
+          <span id="followingCount" class="number">0</span>
+          Following
+        </div>
+
+        <div class="stat">
+          <span id="notFollowingBackCount" class="number">0</span>
+          Don't Follow Back
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-list="notFollowingBack">
+          Don't Follow Me Back
+        </button>
+
+        <button class="tab" data-list="fans">
+          I Don't Follow Back
+        </button>
+
+        <button class="tab" data-list="mutuals">
+          Mutuals
+        </button>
+      </div>
+
+      <input id="search" type="search" placeholder="Search usernames">
+      <ul id="userList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const lists = {
+      notFollowingBack: [],
+      fans: [],
+      mutuals: []
+    };
+
+    let activeList = "notFollowingBack";
+
+    function normalizeUsername(username) {
+      return username
+        .trim()
+        .replace(/^@/, "")
+        .replace(/\/+$/, "")
+        .toLowerCase();
+    }
+
+    function validUsername(username) {
+      return /^[a-z0-9._]{1,30}$/i.test(username);
+    }
+
+    function usernamesFromHTML(html) {
+      const documentData = new DOMParser().parseFromString(html, "text/html");
+      const usernames = new Set();
+
+      documentData.querySelectorAll("a").forEach(link => {
+        let username = normalizeUsername(link.textContent);
+
+        if (!validUsername(username)) {
+          try {
+            const url = new URL(link.href);
+            const pieces = url.pathname
+              .split("/")
+              .filter(Boolean);
+
+            username = normalizeUsername(
+              pieces[0] === "_u" ? pieces[1] || "" : pieces[0] || ""
+            );
+          } catch {
+            username = "";
+          }
+        }
+
+        if (validUsername(username)) {
+          usernames.add(username);
+        }
+      });
+
+      return usernames;
+    }
+
+    async function readFiles(files) {
+      const combined = new Set();
+
+      for (const file of files) {
+        const html = await file.text();
+        const usernames = usernamesFromHTML(html);
+
+        usernames.forEach(username => combined.add(username));
+      }
+
+      return combined;
+    }
+
+    function renderList() {
+      const searchTerm = normalizeUsername(
+        document.getElementById("search").value
+      );
+
+      const displayed = lists[activeList].filter(username =>
+        username.includes(searchTerm)
+      );
+
+      const userList = document.getElementById("userList");
+      userList.innerHTML = "";
+
+      if (displayed.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No accounts found.";
+        userList.appendChild(item);
+        return;
+      }
+
+      displayed.forEach(username => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+
+        link.href = "https://www.instagram.com/" + username + "/";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "@" + username;
+
+        item.appendChild(link);
+        userList.appendChild(item);
+      });
+    }
+
+    document.getElementById("compareButton").addEventListener("click", async () => {
+      const followerFiles =
+        document.getElementById("followersFiles").files;
+
+      const followingFiles =
+        document.getElementById("followingFiles").files;
+
+      const message = document.getElementById("message");
+
+      if (!followerFiles.length || !followingFiles.length) {
+        message.textContent =
+          "Please select both your followers and following files.";
+        message.style.color = "#b91c1c";
+        return;
+      }
+
+      message.textContent = "Reading and comparing your files...";
+      message.style.color = "#333";
+
+      try {
+        const followers = await readFiles(followerFiles);
+        const following = await readFiles(followingFiles);
+
+        lists.notFollowingBack = [...following]
+          .filter(username => !followers.has(username))
+          .sort();
+
+        lists.fans = [...followers]
+          .filter(username => !following.has(username))
+          .sort();
+
+        lists.mutuals = [...following]
+          .filter(username => followers.has(username))
+          .sort();
+
+        document.getElementById("followersCount").textContent =
+          followers.size;
+
+        document.getElementById("followingCount").textContent =
+          following.size;
+
+        document.getElementById("notFollowingBackCount").textContent =
+          lists.notFollowingBack.length;
+
+        document.getElementById("results").style.display = "block";
+
+        message.textContent = "Comparison complete!";
+        message.style.color = "#15803d";
+
+        activeList = "notFollowingBack";
+        document.getElementById("search").value = "";
+
+        document.querySelectorAll(".tab").forEach(tab => {
+          tab.classList.toggle(
+            "active",
+            tab.dataset.list === activeList
+          );
+        });
+
+        renderList();
+      } catch (error) {
+        message.textContent =
+          "I couldn't read those files. Make sure you downloaded the HTML version from Instagram.";
+        message.style.color = "#b91c1c";
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeList = tab.dataset.list;
+
+        document.querySelectorAll(".tab").forEach(button => {
+          button.classList.remove("active");
+        });
+
+        tab.classList.add("active");
+        document.getElementById("search").value = "";
+        renderList();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", renderList);
+  </script>
+</body>
+</html>
